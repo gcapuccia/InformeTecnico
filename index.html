@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Informes Técnicos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>&#9889; Informe Técnico</h1>
+  <span id="date-display"></span>
+  <button class="btn-generate" onclick="generatePDF()">Generar PDF</button>
+</header>
+
+<div class="container">
+
+  <!-- ── DATOS DE LA EMPRESA ── -->
+  <div class="card">
+    <div class="section-title">Datos de la empresa</div>
+
+    <div class="logo-area" style="margin-bottom: 1.25rem;">
+      <div class="logo-preview" id="logo-preview">
+        <span class="placeholder-txt">Sin logo</span>
+      </div>
+      <div>
+        <button class="btn-upload" onclick="document.getElementById('logo-input').click()">Subir logo</button>
+        <input type="file" id="logo-input" accept="image/*" onchange="loadLogo(this)">
+        <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">PNG, JPG o SVG recomendado</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field span-2">
+        <label>Nombre de la empresa</label>
+        <input type="text" id="empresa" placeholder="Ej: ALAMAR Instalaciones Eléctricas" />
+      </div>
+      <div class="field">
+        <label>Fecha del informe</label>
+        <input type="date" id="fecha" />
+      </div>
+      <div class="field">
+        <label>Técnico / Responsable</label>
+        <input type="text" id="tecnico" placeholder="Nombre completo" />
+      </div>
+      <div class="field">
+        <label>Cargo</label>
+        <input type="text" id="cargo" placeholder="Ej: Técnico electricista" />
+      </div>
+      <div class="field">
+        <label>Teléfono de contacto</label>
+        <input type="text" id="contacto" placeholder="+54 11 1234-5678" />
+      </div>
+      <div class="field">
+        <label>Email de contacto</label>
+        <input type="email" id="email" placeholder="contacto@empresa.com" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DATOS DEL TRABAJO ── -->
+  <div class="card">
+    <div class="section-title">Datos del trabajo</div>
+
+    <div class="grid-2" style="gap: 1rem;">
+      <div class="field">
+        <label>Sitio / Cliente</label>
+        <input type="text" id="sitio" placeholder="Nombre del cliente o sitio" />
+      </div>
+      <div class="field">
+        <label>Emplazamiento / Dirección</label>
+        <input type="text" id="emplazamiento" placeholder="Dirección o ubicación exacta" />
+      </div>
+      <div class="field span-2">
+        <label>Descripción del trabajo</label>
+        <textarea id="descripcion" placeholder="Describir el tipo de trabajo realizado, alcance, etc."></textarea>
+      </div>
+      <div class="field">
+        <label>Reclamo / Problema detectado</label>
+        <textarea id="reclamo" placeholder="Describir el reclamo o falla reportada" style="min-height: 80px;"></textarea>
+      </div>
+      <div class="field">
+        <label>Solución aplicada</label>
+        <textarea id="solucion" placeholder="Describir la solución implementada" style="min-height: 80px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REGISTRO FOTOGRÁFICO ── -->
+  <div class="card">
+    <div class="section-title">Registro fotográfico</div>
+
+    <!-- ANTES -->
+    <div class="photo-section">
+      <div class="photo-section-header">
+        <span class="photo-section-label">Fotos antes</span>
+        <span class="tag tag-antes">Antes</span>
+      </div>
+      <div class="photo-grid" id="grid-antes">
+        <div class="photo-add-btn" onclick="triggerUpload('antes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar
+        </div>
+      </div>
+      <input type="file" id="input-antes" accept="image/*" multiple onchange="handlePhotos(this, 'antes')">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- DESPUÉS -->
+    <div class="photo-section">
+      <div class="photo-section-header">
+        <span class="photo-section-label">Fotos después</span>
+        <span class="tag tag-despues">Después</span>
+      </div>
+      <div class="photo-grid" id="grid-despues">
+        <div class="photo-add-btn" onclick="triggerUpload('despues')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar
+        </div>
+      </div>
+      <input type="file" id="input-despues" accept="image/*" multiple onchange="handlePhotos(this, 'despues')">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- OTRAS -->
+    <div class="photo-section">
+      <div class="photo-section-header">
+        <span class="photo-section-label">Otras fotos (detalles / materiales)</span>
+        <span class="tag tag-otras">Otras</span>
+      </div>
+      <div class="photo-grid" id="grid-otras">
+        <div class="photo-add-btn" onclick="triggerUpload('otras')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar
+        </div>
+      </div>
+      <input type="file" id="input-otras" accept="image/*" multiple onchange="handlePhotos(this, 'otras')">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HALLAZGOS -->
+    <div class="photo-section">
+      <div class="photo-section-header">
+        <span class="photo-section-label">Hallazgos fuera del trabajo</span>
+        <span class="tag tag-hallazgos">Hallazgos</span>
+      </div>
+      <div class="photo-grid" id="grid-hallazgos">
+        <div class="photo-add-btn" onclick="triggerUpload('hallazgos')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar
+        </div>
+      </div>
+      <input type="file" id="input-hallazgos" accept="image/*" multiple onchange="handlePhotos(this, 'hallazgos')">
+    </div>
+
+  </div>
+</div>
+
+<footer class="app-footer">
+  Aplicación creada by <strong>Guido Capucciati</strong>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- jsPDF CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Lógica de la app -->
+<script src="app.js"></script>
+
+</body>
+</html>
